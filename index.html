@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>PanelPrep AI — Role-Specific Pressure Interview Coach</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <div class="brand-mark">PP</div>
+        <div>
+          <div class="brand-name">PanelPrep <span class="badge-pro">AI</span></div>
+          <div class="brand-tag">Pressure Panel &amp; Live Confidence Engine</div>
+        </div>
+      </div>
+
+      <nav class="top-actions">
+        <button class="pill-btn active" id="navCandidateBtn" data-view="setup">
+          Interview Arena
+        </button>
+        <button class="pill-btn" id="navHistoryBtn" data-view="history">
+          Past Sessions <span class="count-chip" id="historyCountChip">0</span>
+        </button>
+        <button class="pill-btn" id="navFounderBtn" data-view="founder">
+          Founder Revenue Plan
+        </button>
+        <button class="pill-btn gemini-pill" id="geminiStatusBtn" title="Connect Google Gemini API for real-time AI confidence &amp; audio evaluation">
+          🔑 Connect Gemini AI
+        </button>
+        <button class="icon-btn" id="openSettingsBtn" title="AI &amp; Voice Settings" aria-label="Settings">
+          ⚙
+        </button>
+      </nav>
+    </header>
+
+    <!-- VIEW 1: SETUP / LANDING -->
+    <main id="viewSetup" class="view active">
+      <section class="hero-strip">
+        <div class="hero-copy">
+          <span class="eyebrow">Built for Tough Indian Panels</span>
+          <h1>Face role-specific interviewers who judge your <em>voice, logic &amp; nerve</em> in real time.</h1>
+          <p>
+            No polite generic chatbot. Each panel acts differently—mumbling, filler words, or bluffing
+            <strong>cuts points immediately</strong>. Confident, accurate answers push your score up and unlock sharper follow-ups.
+          </p>
+        </div>
+        <div class="hero-metrics">
+          <div class="mini-stat">
+            <span class="mini-num">3–5</span>
+            <span class="mini-label">Panelists Per Track</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-num">Voice</span>
+            <span class="mini-label">Hands-Free Live Room</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-num">2D L/C/R</span>
+            <span class="mini-label">Spatial Audio &amp; Arc</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="setup-section">
+        <div class="section-head">
+          <h2>1. Choose Your Interview Track</h2>
+          <span class="hint-text">Each track changes interviewer tone, cross-questioning style &amp; negative marking rules</span>
+        </div>
+        <div class="role-grid" id="roleGrid"></div>
+      </section>
+
+      <section class="setup-controls">
+        <div class="control-card">
+          <h3>2. Panel Intensity &amp; Language Style</h3>
+          <div class="segmented" id="intensityGroup">
+            <button type="button" class="seg-btn" data-intensity="warmup">Warmup</button>
+            <button type="button" class="seg-btn active" data-intensity="standard">Standard Panel</button>
+            <button type="button" class="seg-btn" data-intensity="pressure">High Pressure</button>
+          </div>
+          <p class="control-note" id="intensityDesc">
+            Realistic follow-up cross-questions, moderate penalty for fillers and hesitation.
+          </p>
+        </div>
+
+        <div class="control-card">
+          <h3>3. Candidate ID &amp; Language</h3>
+          <div class="field-row">
+            <input type="text" id="candidateNameInput" placeholder="Candidate ID (e.g., ANANYA-01 — zero repeats per ID)" maxlength="40" />
+            <select id="languageSelect" aria-label="Interview language">
+              <option value="en-IN">English (India — National &amp; MNC)</option>
+              <option value="hi-IN">हिन्दी — Hindi (UPSC / KVS / National)</option>
+              <option value="hi-mix">Bilingual Hinglish (Ask English, Answer Hindi/Mix)</option>
+              <option value="bn-IN">বাংলা — Bengali (WBCS / Teacher / Regional)</option>
+              <option value="ta-IN">தமிழ் — Tamil (Regional Corporate)</option>
+              <option value="mr-IN">मराठी — Marathi (Regional Corporate)</option>
+              <option value="te-IN">తెలుగు — Telugu (Regional Corporate)</option>
+            </select>
+          </div>
+          <input type="text" id="candidateFocusInput" placeholder="Specific focus (e.g., KVS TGT Science, SDE-1 Backend, WBCS)" maxlength="80" />
+        </div>
+      </section>
+
+      <!-- Microphone Permission & User Safety Card -->
+      <section class="privacy-mic-card" id="privacyMicCard">
+        <div class="privacy-mic-left">
+          <div class="privacy-title-row">
+            <strong>🔒 Privacy &amp; Microphone Access</strong>
+            <span class="mic-perm-pill" id="setupMicPermPill">Checking mic...</span>
+          </div>
+          <p class="privacy-note">
+            <strong>Mobile &amp; Desktop Voice-Only Interview:</strong> Your browser will ask for microphone permission when you start.
+            Tap <strong>Allow</strong> (Android Chrome: lock/tune icon → Permissions → Microphone; iPhone Safari: <strong>AA</strong> → Website Settings → Microphone).
+            Audio is used <strong>live only during your session</strong>—never permanently saved on any server, mic stops immediately on Mute / End, and any Gemini API key stays strictly inside your own browser.
+          </p>
+        </div>
+        <button type="button" class="ghost-btn" id="setupAllowMicBtn">🎙 Allow Mic Now</button>
+      </section>
+
+      <div class="start-bar">
+        <div class="selected-summary" id="selectedSummary"></div>
+        <div class="start-actions">
+          <button type="button" class="ghost-btn hidden" id="resetSeenIdBtn">Reset ID Questions</button>
+          <button class="primary-cta" id="startInterviewBtn">
+            Enter Interview Room →
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 2: LIVE INTERVIEW ROOM -->
+    <main id="viewInterview" class="view">
+      <div class="room-grid">
+        <!-- Left: Interviewer & Question Stage -->
+        <section class="stage-panel">
+          <div class="panel-header">
+            <div class="persona-badge">
+              <div class="avatar-ring" id="interviewerAvatar">MS</div>
+              <div>
+                <div class="persona-name" id="interviewerName">Mrs. Sen</div>
+                <div class="persona-role" id="interviewerTitle">Senior Principal • Teacher Panel</div>
+              </div>
+            </div>
+            <div class="room-controls">
+              <select id="roomLanguageSelect" class="room-lang-select" aria-label="Live interview language">
+                <option value="en-IN">EN (India)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="hi-mix">Hinglish Mix</option>
+                <option value="bn-IN">বাংলা (Bengali)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="mr-IN">मराठी (Marathi)</option>
+                <option value="te-IN">తెలుగు (Telugu)</option>
+              </select>
+              <span class="progress-pill" id="questionProgress">Q 1 / 5</span>
+              <button class="ghost-btn" id="toggleVoiceOutBtn" title="Toggle interviewer voice">🔊 Voice On</button>
+              <button class="ghost-btn danger" id="endEarlyBtn">End &amp; Score</button>
+            </div>
+          </div>
+
+          <!-- Expressive AI Face(s) / 5-Member Boardroom Stage -->
+          <section class="panel-faces-stage" id="panelFacesStage" aria-live="polite"></section>
+
+          <!-- Interviewer Reaction Banner -->
+          <div class="reaction-toast hidden" id="reactionToast">
+            <span class="reaction-tag" id="reactionTag">PANEL REACTION</span>
+            <p id="reactionText"></p>
+          </div>
+
+          <!-- Active Question Card -->
+          <div class="question-box">
+            <div class="q-meta">
+              <span class="q-type-chip" id="questionTypeChip">CORE CONCEPT</span>
+              <span class="q-timer" id="questionTimer">00:00</span>
+            </div>
+            <h2 class="question-text" id="questionText">Loading question...</h2>
+            <p class="interviewer-cue" id="interviewerCue"></p>
+          </div>
+
+          <!-- Live Voice-Only Call Deck (No Typing) -->
+          <div class="mic-deck live-voice-deck">
+            <div class="mic-top">
+              <div class="mic-status">
+                <span class="status-dot" id="micDot"></span>
+                <span id="micStatusLabel">Preparing live voice room...</span>
+              </div>
+              <div class="live-telemetry">
+                <span class="tele-chip" id="teleEnergy">Volume: --</span>
+                <span class="tele-chip" id="teleWpm">Pace: -- WPM</span>
+                <span class="tele-chip" id="teleFillers">Fillers: 0</span>
+              </div>
+            </div>
+
+            <div class="call-phase-bar" id="callPhaseBar">
+              <span class="phase-pill" id="callPhasePill">CONNECTING ROOM</span>
+              <span class="phase-hint" id="callPhaseHint">Speak naturally after the interviewer finishes — say "Can you repeat?" or "Pass" anytime.</span>
+            </div>
+
+            <div class="mic-perm-banner hidden" id="micPermBanner" role="alert">
+              <strong id="micPermBannerTitle">🎙 Microphone Permission Needed</strong>
+              <span id="micPermBannerText">Click "Allow" in your browser popup (or click the lock/settings icon in the address bar → Microphone → Allow) to start speaking. Audio is never saved permanently.</span>
+              <button type="button" class="ghost-btn" id="retryMicPermBtn">Allow / Retry Mic</button>
+            </div>
+
+            <div class="waveform-wrap">
+              <canvas id="waveformCanvas" width="640" height="58"></canvas>
+              <div class="mumble-alert hidden" id="mumbleAlert">
+                ⚠ Voice too low / mumbling — project clearly or lose points!
+              </div>
+            </div>
+
+            <div class="silence-track" title="Auto-sends your answer after a natural pause">
+              <div class="silence-fill" id="silenceProgressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="live-caption-box" id="liveTranscriptBox" aria-live="polite">
+              <span class="caption-label">LIVE VOICE CAPTIONS (SPEAK ONLY — NO TYPING)</span>
+              <p id="liveTranscriptText" class="caption-text muted">Waiting for interviewer to finish speaking...</p>
+            </div>
+
+            <div class="action-row voice-controls-row">
+              <div class="mic-buttons">
+                <button type="button" class="mic-btn" id="toggleMicBtn">🎙 Mute / Pause Mic</button>
+                <button type="button" class="submit-btn" id="doneSpeakingBtn">✋ Done Speaking</button>
+              </div>
+              <div class="voice-cmd-buttons">
+                <button type="button" class="ghost-btn" id="repeatQuestionBtn" title="Or simply say: Can you repeat?">🔁 Repeat</button>
+                <button type="button" class="ghost-btn danger" id="passQuestionBtn" title="Or simply say: Pass / Skip">⏭ Pass</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn-by-Turn Transcript Feed -->
+          <div class="turn-feed" id="turnFeed"></div>
+        </section>
+
+        <!-- Right: Live Scoreboard & Penalty Log -->
+        <aside class="score-sidebar">
+          <div class="score-card">
+            <div class="score-top">
+              <span class="score-title">LIVE PANEL SCORE</span>
+              <span class="delta-pill hidden" id="liveDeltaPill">+0</span>
+            </div>
+
+            <div class="pass-progress-pill" id="passProgressBadge">
+              Right Answers: 0 / 15 • Need 11 to Pass
+            </div>
+
+            <div class="ai-conf-pill" id="aiConfidenceBadge">
+              Confidence Verdict: Waiting for answer
+            </div>
+
+            <div class="gauge-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="50" />
+                <circle class="ring-fg" id="scoreRingFg" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="gauge-center">
+                <div class="big-score" id="liveScoreValue">50</div>
+                <div class="score-verdict" id="liveVerdict">Baseline</div>
+              </div>
+            </div>
+
+            <div class="sub-meters">
+              <div class="meter-row">
+                <div class="meter-label"><span>Vocal Confidence &amp; Clarity</span><span id="subConfVal">50%</span></div>
+                <div class="meter-bar"><div class="meter-fill conf" id="subConfBar" style="width: 50%"></div></div>
+              </div>
+              <div class="meter-row">
+                <div class="meter-label"><span>Accuracy &amp; No-Bluff</span><span id="subAccVal">50%</span></div>
+                <div class="meter-bar"><div class="meter-fill acc" id="subAccBar" style="width: 50%"></div></div>
+              </div>
+              <div class="meter-row">
+                <div class="meter-label"><span>Composure &amp; Structure</span><span id="subCompVal">50%</span></div>
+                <div class="meter-bar"><div class="meter-fill comp" id="subCompBar" style="width: 50%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="penalty-card">
+            <h3>Live Scoring Events</h3>
+            <ul class="event-log" id="scoreEventLog">
+              <li class="event-item neutral">Panel initialized at 50/100 baseline.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 3: POST-INTERVIEW REPORT & REPLAY FIX -->
+    <main id="viewReport" class="view">
+      <div class="report-header">
+        <div>
+          <span class="eyebrow" id="reportTrackBadge">PANEL EVALUATION COMPLETE</span>
+          <div class="pass-verdict-banner" id="reportPassBadge">EVALUATING...</div>
+          <h1 id="reportHeadline">Final Score: 0 / 100</h1>
+          <p id="reportSummaryText"></p>
+        </div>
+        <div class="report-actions">
+          <button class="ghost-btn" id="backToSetupBtn">Try Another Role</button>
+          <button class="primary-cta" id="retakeSameBtn">Retake Same Panel</button>
+        </div>
+      </div>
+
+      <!-- Fix Your Weakest Moment Interactive Box -->
+      <section class="fix-lab" id="fixLabSection">
+        <div class="fix-lab-head">
+          <div>
+            <span class="badge-fix">REPLAY &amp; FIX LAB</span>
+            <h2>Recover Lost Points on Your Weakest Answer</h2>
+          </div>
+          <div class="fix-score-compare" id="fixScoreCompare"></div>
+        </div>
+        <div class="fix-question" id="fixQuestionPrompt"></div>
+        <div class="fix-diagnosis" id="fixDiagnosis"></div>
+        <div class="fix-framework" id="fixFramework"></div>
+        <div class="live-caption-box compact" id="fixCaptionBox">
+          <span class="caption-label">SPOKEN RETRY CAPTIONS (NO TYPING)</span>
+          <p id="fixRetryCaption" class="caption-text muted">Click "Record Spoken Retry" and deliver your improved answer out loud.</p>
+        </div>
+        <div class="fix-controls">
+          <button type="button" class="mic-btn" id="fixMicBtn">🎙 Record Spoken Retry</button>
+          <button type="button" class="primary-cta" id="submitFixBtn">Evaluate Spoken Retry →</button>
+        </div>
+        <div class="fix-result hidden" id="fixResultBox"></div>
+      </section>
+
+      <!-- Detailed Turn Breakdown -->
+      <section class="breakdown-section">
+        <h2>Turn-by-Turn Panel Audit</h2>
+        <div class="turn-audit-list" id="turnAuditList"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 4: PAST SESSIONS -->
+    <main id="viewHistory" class="view">
+      <div class="section-head">
+        <div>
+          <h1>Your Interview Progress</h1>
+          <p class="hint-text">Saved locally in your browser so you can track confidence and accuracy gains over time.</p>
+        </div>
+        <button class="ghost-btn danger" id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </main>
+
+    <!-- VIEW 5: FOUNDER REVENUE PLAN (MANAGER MODE) -->
+    <main id="viewFounder" class="view">
+      <section class="founder-hero">
+        <span class="eyebrow">Manager's Business Blueprint</span>
+        <h1>Path to ₹3–4 Lakh / Month with PanelPrep AI</h1>
+        <p>
+          Adjust your B2C subscriptions and Coaching Institute B2B deals below to model monthly recurring revenue (MRR)
+          for the Indian market.
+        </p>
+      </section>
+
+      <div class="founder-grid">
+        <div class="calc-card">
+          <h3>Revenue Levers</h3>
+          <div class="slider-group">
+            <label>B2C Monthly Price (₹) <strong id="valB2cPrice">₹349</strong></label>
+            <input type="range" id="rngB2cPrice" min="149" max="799" step="50" value="349" />
+          </div>
+          <div class="slider-group">
+            <label>Active B2C Paying Learners <strong id="valB2cUsers">650</strong></label>
+            <input type="range" id="rngB2cUsers" min="50" max="2000" step="25" value="650" />
+          </div>
+          <div class="slider-group">
+            <label>Partner Coaching Centers (UPSC / TET / Placement) <strong id="valB2bCount">6</strong></label>
+            <input type="range" id="rngB2bCount" min="0" max="25" step="1" value="6" />
+          </div>
+          <div class="slider-group">
+            <label>Monthly License per Institute (₹) <strong id="valB2bPrice">₹20,000</strong></label>
+            <input type="range" id="rngB2bPrice" min="5000" max="40000" step="2500" value="20000" />
+          </div>
+        </div>
+
+        <div class="calc-output-card">
+          <span class="eyebrow">Projected Monthly Revenue</span>
+          <div class="mrr-total" id="mrrTotalDisplay">₹3,46,850</div>
+          <div class="mrr-status" id="mrrStatusBadge">Target Achieved (₹3–4L/mo Zone)</div>
+          <div class="mrr-split">
+            <div class="split-box">
+              <span>B2C Subscriptions</span>
+              <strong id="mrrB2cSplit">₹2,26,850</strong>
+            </div>
+            <div class="split-box">
+              <span>B2B Coaching Licenses</span>
+              <strong id="mrrB2bSplit">₹1,20,000</strong>
+            </div>
+          </div>
+          <div class="gtm-steps">
+            <h4>30-Day Manager Action Plan</h4>
+            <ol>
+              <li><strong>Week 1:</strong> Record 5 Reels comparing <em>"Mumbling vs Confident Score"</em> on Teacher &amp; IAS traps.</li>
+              <li><strong>Week 2:</strong> Give free 3-minute Pressure Check; charge ₹349/mo UPI via Razorpay for Replay &amp; Fix Lab.</li>
+              <li><strong>Week 3–4:</strong> Demo this exact simulator to 15 local TET/PSC/placement coaching owners for ₹20k/mo batch seats.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>AI &amp; Voice Engine Settings</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <p class="modal-desc">
+        Connect your <strong>Google Gemini API key</strong> so Gemini 3.8 Flash asks <strong>real-time adaptive follow-up questions</strong> in a natural human tone, listens directly to your recorded microphone voice, and judges confidence &amp; accuracy live.
+      </p>
+      <label class="modal-label">
+        Google Gemini API Key (stored only in your browser)
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+      </label>
+      <div class="gemini-test-status hidden" id="geminiTestStatus"></div>
+      <label class="modal-label">
+        Speech Recognition Locale
+        <select id="speechLocaleInput">
+          <option value="en-IN">English (India) — en-IN</option>
+          <option value="hi-IN">Hindi (India) — hi-IN</option>
+          <option value="bn-IN">Bengali (India) — bn-IN</option>
+          <option value="ta-IN">Tamil (India) — ta-IN</option>
+          <option value="mr-IN">Marathi (India) — mr-IN</option>
+          <option value="te-IN">Telugu (India) — te-IN</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="clearKeyBtn">Clear Key</button>
+        <button class="ghost-btn" id="testGeminiKeyBtn">Test Connection</button>
+        <button class="primary-cta" id="saveSettingsBtn">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
